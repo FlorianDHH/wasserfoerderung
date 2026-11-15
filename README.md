@@ -2,6 +2,9 @@
 
 Handy-Web-App zur Planung der Löschwasserversorgung nach der HLFS-Lernunterlage „Löschwasserförderung“ (2019) und dem Skript „Löschwasserversorgung F4 Zugführer“ der Landesfeuerwehrschule Baden-Württemberg (2026). Beim Start wird gewählt: **Lange Wegstrecke**, **Pendelverkehr** oder **Nur Karte** (später über das Logo oben links umschaltbar).
 
+## Straßensperrungen (Mobilitätsatlas RLP)
+Ebenen-Menü → **Straßensperrungen**: Voll- und Teilsperrungen (halbseitig, eine Fahrtrichtung, LKW) aus dem Mobilitätsatlas Rheinland-Pfalz (mobilitaetsatlas.de, Daten der Verkehrsbehörden RLP), aktuell und geplant für die nächsten 14 Tage (blass/gestrichelt). Reine Halteverbote und Verkehrsraumeinschränkungen werden ausgeblendet. Die App warnt bei „Route in der App“ und im Pendelverkehr-Ergebnis, wenn eine aktive Sperrung auf der Strecke liegt. Abruf ca. 4 MB, höchstens alle 2 Stunden; der letzte Stand bleibt offline auf dem Gerät. In der Lagekarte automatisch an.
+
 ## Koordinaten (UTM / UTMREF)
 - **Lange auf die Karte drücken** (am PC Rechtsklick): zeigt die Koordinaten der Stelle als UTMREF (z. B. 32U MA 13737 69485), UTM (32U 413737 5569485) und WGS84, jeweils mit Kopierknopf, dazu Route und Google-Maps-Navigation.
 - Ebenen-Menü → **Koordinaten Kartenmitte (UTMREF)**: Fadenkreuz in der Kartenmitte, die UTMREF-Koordinate läuft beim Verschieben mit.

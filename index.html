@@ -115,6 +115,9 @@ body.nav .trkleg{top:calc(env(safe-area-inset-top,0px) + 230px)} body.nav.maponl
 .ctrcoord{position:fixed;z-index:520;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 96px);background:rgba(255,255,255,.92);color:#111;border:0;border-radius:8px;box-shadow:var(--shadow);padding:5px 9px;text-align:left;cursor:pointer}
 .ctrcoord span{display:block;font-size:10px;color:#555;font-weight:700}.ctrcoord b{font:700 14px/1.2 ui-monospace,Menlo,Consolas,monospace}
 body.nav .ctrcoord{top:calc(env(safe-area-inset-top,0px) + 230px)}
+.spmk{width:20px;height:20px;border-radius:50%;background:#d10a10;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);position:relative;box-sizing:border-box}
+.spmk:after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2.5px;background:#fff}
+.spmk.teil{background:#e67e00}.spmk.plan{opacity:.55}
 .trkpop .btnws{display:block;width:100%;margin-top:6px;min-height:38px;border:0;border-radius:8px;background:#0a62c9;color:#fff;font-weight:700;cursor:pointer}
 body.maponly .sheet{display:none}
 body.popopen .trkleg,body.popopen .ctrx{display:none}
@@ -828,10 +831,12 @@ function renderLayerMenu(){
     +`<b>Zusatz-Ebenen</b><button type="button" data-ov="trk" aria-pressed="${TRK.on}"><span>${TRK.on?"✓ ":""}Waldwege (OSM)</span><small>nach Befahrbarkeit eingefärbt, Schranken · ab Zoom ${TRK_MINZ}</small></button>`
     +`<button type="button" data-ov="ws" aria-pressed="${WS.on}"><span>${WS.on?"✓ ":""}Wasserentnahmestellen (eigene)</span><small>${WS.list.length? WS.list.length+" Stellen geladen"+(WS.srv?" (Server-Datei)":" (auf diesem Gerät)") : "noch keine Daten – Datei laden"}</small></button>`
     +`<label class="lmfile">Wasserstellen-Datei laden (JSON/CSV) …<input type="file" id="wsImport" accept=".json,.csv,.txt,.geojson,application/json,text/csv" hidden></label>`
+    +`<button type="button" data-ov="sp" aria-pressed="${SPR.on}"><span>${SPR.on?"✓ ":""}Straßensperrungen (Mobilitätsatlas RLP)</span><small>Voll- und Teilsperrungen, aktuell und die nächsten 14 Tage · nur Rheinland-Pfalz</small></button>`
     +`<button type="button" data-ov="rp" aria-pressed="${TRK.rp}"><span>${TRK.rp?"✓ ":""}Rettungspunkte Forst (OSM)</span><small>Anfahrpunkte für Rettungsfahrzeuge mit Nummer · ab Zoom ${TRK_MINZ}</small></button>`;
   $("layerMenu").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{ setMap(b.dataset.id); $("layerMenu").hidden=true; });
   $("layerMenu").querySelector("button[data-ov=trk]").onclick=()=>{ trkToggle(!TRK.on); $("layerMenu").hidden=true; };
   $("layerMenu").querySelector("button[data-ov=utm]").onclick=()=>{ utmToggle(!UTMC); $("layerMenu").hidden=true; };
+  $("layerMenu").querySelector("button[data-ov=sp]").onclick=()=>{ spToggle(!SPR.on); $("layerMenu").hidden=true; };
   $("layerMenu").querySelector("button[data-ov=rp]").onclick=()=>{ rpToggle(!TRK.rp); $("layerMenu").hidden=true; };
   $("layerMenu").querySelector("button[data-ov=ws]").onclick=()=>{ if(!WS.list.length){ $("wsImport").click(); return; } wsToggle(!WS.on); $("layerMenu").hidden=true; };
   $("wsImport").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(f) wsImportFile(f); $("layerMenu").hidden=true; };
@@ -970,20 +975,21 @@ function trkRefresh(){
   clearTimeout(trkT); trkT=setTimeout(()=>{ const b=map.getBounds(); trkLoad(b.getSouth(),b.getWest(),b.getNorth(),b.getEast()); },450);
 }
 function trkLegend(){
-  const el=$("trkLeg"); const any=ovAny()||WS.on; el.hidden=!any; if(!any) return;
+  const el=$("trkLeg"); const any=ovAny()||WS.on||SPR.on; el.hidden=!any; if(!any) return;
   const z=map.getZoom(), what=TRK.on&&TRK.rp?"Waldwege und Rettungspunkte":TRK.on?"Waldwege":"Rettungspunkte";
   const st=TRK.busy? `${what} werden geladen … (beim ersten Mal bis zu 1 Minute)` : TRK.err? `${what} konnten nicht geladen werden (Internet?). Karte verschieben zum erneuten Versuch.`
     : z<TRK_MINZ? `Zum Anzeigen näher heranzoomen (ab Zoom ${TRK_MINZ}).` : TRK.tooBig? "Ausschnitt zu groß, bitte näher heranzoomen." : "";
   const mini=store.get("lwf.legmin",false)===true;
-  el.innerHTML=`<div class="th"><button type="button" id="trkMin" class="tmin" aria-expanded="${!mini}"><b>${TRK.on?"Waldwege":TRK.rp?"Rettungspunkte":"Wasserstellen"}</b> <span>${mini?"▸ Legende":"▾"}</span></button><button type="button" id="trkX" aria-label="Zusatz-Ebenen ausblenden">×</button></div>`
+  el.innerHTML=`<div class="th"><button type="button" id="trkMin" class="tmin" aria-expanded="${!mini}"><b>${TRK.on?"Waldwege":TRK.rp?"Rettungspunkte":WS.on?"Wasserstellen":"Sperrungen"}</b> <span>${mini?"▸ Legende":"▾"}</span></button><button type="button" id="trkX" aria-label="Zusatz-Ebenen ausblenden">×</button></div>`
     +(mini? (st?`<div class="ts">${st}</div>`:"") : (TRK.on? [1,2,3,4,0].map(k=>`<div class="tr"><i style="border-top:4px ${TRK_CLS[k].dash?"dashed":"solid"} ${TRK_CLS[k].c}"></i>${TRK_CLS[k].t}</div>`).join("")
       +`<div class="tr"><span class="trkbar"></span>Schranke / Tor (antippen)</div>` : "")
     +(TRK.rp?`<div class="tr"><span class="rpmk"><i></i></span>Rettungspunkt Forst (antippen)</div>`:"")
+    +(SPR.on?`<div class="tr"><i style="border-top:5px solid #d10a10"></i>Vollsperrung · <span style="color:#e67e00;font-weight:700">━</span> Teilsperrung</div>`+(SPR.busy?`<div class="ts">Sperrungen werden geladen …</div>`:SPR.err?`<div class="ts">Sperrungen nicht ladbar (Internet?)</div>`:""):"")
     +(WS.on?`<div class="tr"><span class="wsmk" style="width:16px;height:16px;font-size:8px;line-height:12px">H</span>Hydrant · <span class="wsmk beh" style="width:16px;height:16px;font-size:8px;line-height:12px">B</span>Behälter</div>`:"")
     +(st?`<div class="ts">${st}</div>`:"")
     +(TRK.on&&!MAPONLY?`<button type="button" id="trkInfo" aria-pressed="${TRK.info}">${TRK.info?"Weg-Info an: Weg antippen":"Weg-Info: Weg antippen"}</button>`:""));
   $("trkMin").onclick=e=>{ e.stopPropagation(); store.set("lwf.legmin",!mini); trkLegend(); };
-  $("trkX").onclick=e=>{ e.stopPropagation(); trkToggle(false); rpToggle(false); wsToggle(false); };
+  $("trkX").onclick=e=>{ e.stopPropagation(); trkToggle(false); rpToggle(false); wsToggle(false); spToggle(false); };
   if($("trkInfo")) $("trkInfo").onclick=e=>{ e.stopPropagation(); TRK.info=!TRK.info; if(!TRK.info) map.closePopup(); trkLegend(); if(TRK.info) toast("Weg antippen für Details. Punkte setzen ist so lange pausiert."); };
   L.DomEvent.disableClickPropagation(el);
 }
@@ -1004,7 +1010,7 @@ function pickNear(ll,tol){
   const p=map.latLngToContainerPoint(ll); let best=null, bd=tol;
   const test=(m,on)=>{ if(!on) return; const q=map.latLngToContainerPoint(m.getLatLng()), d=p.distanceTo(q); if(d<bd){ bd=d; best=m; } };
   const z=map.getZoom()>=12;
-  TRK.rps.forEach(r=>test(r.m,TRK.rp&&z)); WS.ms.forEach(m=>test(m,WS.on)); TRK.bars.forEach(m=>test(m,TRK.on&&z));
+  TRK.rps.forEach(r=>test(r.m,TRK.rp&&z)); WS.ms.forEach(m=>test(m,WS.on)); TRK.bars.forEach(m=>test(m,TRK.on&&z)); SPR.list.forEach(x=>x.m&&test(x.m,SPR.on));
   if(best){ best.openPopup(); return true; } return false;
 }
 function trkInfoAt(ll,quiet){
@@ -1018,6 +1024,64 @@ function trkInfoAt(ll,quiet){
   L.popup({maxWidth:260}).setLatLng(ll).setContent(trkWayHtml(best.tags)).on("remove",()=>map.removeLayer(hl)).openOn(map);
 }
 map.on("moveend zoomend",trkRefresh);
+
+/* ---------- Straßensperrungen aus dem Mobilitätsatlas Rheinland-Pfalz (Verkehrsbehörden RLP) ---------- */
+const SP_API="https://mobilitaetsatlas.de/api/baustellen", SP_ATTR='Sperrungen: <a href="https://mobilitaetsatlas.de" target="_blank" rel="noopener">Mobilitätsatlas RLP</a>';
+// Nur was die Durchfahrt betrifft; reine Verkehrsraumeinschränkungen, Halteverbote, Tempolimits werden ausgeblendet
+const spKind=a=>/Vollsperrung/i.test(a)? "voll" : /LKW|Fahrtrichtung|halbseitig/i.test(a)? "teil" : null;
+const SPR={on:store.get("lwf.sperr",false)===true, list:[], t:0, busy:false, err:false};
+const gSp=L.layerGroup(), spR=L.canvas({padding:.3});
+const spKey=()=>new URL("__sperrungen.json",location.href).href;
+const dDE=t=>t? new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}) : "offen";
+async function spLoad(force){
+  if(SPR.busy || (!force && SPR.list.length && Date.now()-SPR.t<2*3600e3)) return;
+  SPR.busy=true; SPR.err=false; trkLegend();
+  try{
+    const [a0,v,g]=await Promise.all([SP_API,SP_API+"/verlaeufe",SP_API+"/geplant"].map((u,i)=>fetch(u).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).catch(e=>{ if(i<2) throw e; return []; })));
+    const a=a0.concat(Array.isArray(g)?g:[]);
+    const now=Date.now(), soon=now+14*864e5, lines={};
+    v.forEach(x=>{ (lines[x.baustelleId]=lines[x.baustelleId]||[]).push(x.coordinates.map(c=>[c[1],c[0]])); });
+    const list=a.filter(x=>spKind(x.artDerArbeiten) && Date.parse(x.von)<=soon && (!x.bis||Date.parse(x.bis)>=now) && Array.isArray(x.coordinates))
+      .map(x=>({id:x.id,k:spKind(x.artDerArbeiten),art:x.artDerArbeiten,str:x.strasse,txt:x.beschreibung||x.grundDerSperrung||"",von:x.von,bis:x.bis,quelle:x.quelle,
+        plan:Date.parse(x.von)>now, ll:[x.coordinates[1],x.coordinates[0]], lines:lines[x.id]||[]}));
+    SPR.list=list; SPR.t=now;
+    try{ if(window.caches) await (await caches.open(TRK_STORE)).put(spKey(),new Response(JSON.stringify({t:now,list}),{headers:{"Content-Type":"application/json"}})); }catch(_){}
+  }catch(err){
+    console.warn("Sperrungen",err);
+    try{ const r=window.caches&&await (await caches.open(TRK_STORE)).match(spKey()); if(r){ const d=await r.json(); SPR.list=d.list; SPR.t=d.t; toast(`Sperrungen offline: Stand ${dDE(d.t)}`); } else SPR.err=true; }catch(_){ SPR.err=true; }
+  }finally{ SPR.busy=false; }
+  spDraw(); trkLegend();
+}
+function spHtml(x){
+  return `<div class="trkpop"><b>${x.k==="voll"?"⛔ ":"⚠ "}${esc(x.art)}${x.str&&x.str!=="G"?" · "+esc(x.str):""}</b>`
+    +`<br>${x.plan?"<b>geplant</b> ":""}${dDE(x.von)} bis ${dDE(x.bis)}`+(x.txt?`<br><small>${esc(x.txt)}</small>`:"")
+    +`<br><small>Quelle: ${esc(x.quelle||"Mobilitätsatlas RLP")} über mobilitaetsatlas.de. Ausnahmen für Einsatzfahrzeuge vor Ort klären.</small></div>`;
+}
+function spDraw(){
+  gSp.clearLayers();
+  for(const x of SPR.list){
+    const col=x.k==="voll"?"#d10a10":"#e67e00";
+    x.lines.forEach(l=>L.polyline(l,{renderer:spR,color:col,weight:x.k==="voll"?6:5,opacity:x.plan?.5:.85,dashArray:x.plan?"8 8":null,interactive:false}).addTo(gSp));
+    const m=L.marker(x.ll,{icon:L.divIcon({className:"",html:`<div class="hit"><div class="spmk ${x.k}${x.plan?" plan":""}"></div></div>`,iconSize:[40,40],iconAnchor:[20,20]}),keyboard:false,zIndexOffset:-200});
+    m.bindPopup(()=>spHtml(x),{maxWidth:280}); m.on("click",ev=>L.DomEvent.stopPropagation(ev)); m.addTo(gSp); x.m=m;
+  }
+}
+function spToggle(on){
+  SPR.on=on; store.set("lwf.sperr",on);
+  if(on){ gSp.addTo(map); map.attributionControl.addAttribution(SP_ATTR); spLoad(); }
+  else { map.removeLayer(gSp); map.attributionControl.removeAttribution(SP_ATTR); }
+  renderLayerMenu(); trkLegend();
+}
+// Sperrungen (voll, LKW, eine Richtung) entlang einer Fahrstrecke finden; tol in Metern
+function spOnPath(path,tol=30){
+  if(!SPR.list.length||!path||path.length<2) return [];
+  const now=Date.now(), lat0=path[0][0]*Math.PI/180, kx=111320*Math.cos(lat0), ky=110540;
+  const P=path.map(q=>[q[1]*kx,q[0]*ky]); let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0; P.forEach(([x,y])=>{ x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); });
+  const dSeg=(px,py,[ax,ay],[bx,by])=>{ const dx=bx-ax, dy=by-ay, t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/((dx*dx+dy*dy)||1))); return Math.hypot(px-ax-t*dx,py-ay-t*dy); };
+  const near=(q)=>{ const px=q[1]*kx, py=q[0]*ky; if(px<x0-tol||px>x1+tol||py<y0-tol||py>y1+tol) return false; for(let i=1;i<P.length;i++) if(dSeg(px,py,P[i-1],P[i])<=tol) return true; return false; };
+  return SPR.list.filter(x=>x.art!=="Halbseitige Sperrung"&&x.art!=="Halbseitige Sperrungen" && Date.parse(x.von)<=now && [x.ll,...x.lines.flat()].some(near));
+}
+const spWarn=hits=>hits.length? `${hits.length===1?"Sperrung":hits.length+" Sperrungen"} auf der Strecke: `+hits.slice(0,4).map(x=>`${esc(x.art)}${x.str&&x.str!=="G"?" "+esc(x.str):""} (bis ${dDE(x.bis)})`).join("; ")+(hits.length>4?" …":"")+". Strecke prüfen bzw. Durchfahrt klären." : "";
 
 /* ---------- Eigene Wasserentnahmestellen (z. B. Export aus wasserkarte.info) ---------- */
 const WS={list:[], srv:false, on:false, ms:new Map()};
@@ -1078,7 +1142,7 @@ async function routeTo(lat,lon,label){
   if(map.distance(from,[lat,lon])<30){ navShow(`<b>${esc(label)}</b>Du bist bereits am Ziel.<div class="nr">${gl}<button type="button" id="navX">Schließen</button></div>`); return; }
   navShow(`<b>Route zu ${esc(label)}</b>Route wird berechnet …<div class="nr">${gl}<button type="button" id="navX">Schließen</button></div>`);
   try{
-    const rt=await getRoad([[from.lat,from.lng],[lat,lon]],"car"); if(seq!==navSeq) return;
+    const [rt]=await Promise.all([getRoad([[from.lat,from.lng],[lat,lon]],"car"), spLoad().catch(()=>{})]); if(seq!==navSeq) return;
     const path=rt.path, end=path[path.length-1], gap=map.distance(end,[lat,lon]);
     L.polyline(path,{color:"#fff",weight:9,opacity:.9,interactive:false}).addTo(gNav);
     L.polyline(path,{color:"#6a1b9a",weight:5,interactive:false}).addTo(gNav);
@@ -1088,6 +1152,7 @@ async function routeTo(lat,lon,label){
     const km=rt.dist<1000? Math.round(rt.dist/10)*10+" m" : fmt(rt.dist/1000,1)+" km";
     navShow(`<b>Route zu ${esc(label)}</b>${km} · ca. ${Math.max(1,Math.round(rt.dur/60))} min (Pkw-Richtwert) ab ${src}.`
       +(gap>25?` Die letzten ca. ${Math.round(gap/10)*10} m (gestrichelt) führen über Waldweg oder Gelände – vor Ort prüfen.`:"")
+      +(()=>{ const w=spWarn(spOnPath(path)); return w?`<br><b style="color:#d10a10">⛔ ${w}</b>`:""; })()
       +`<div class="nr">${gl}<button type="button" id="navX">Schließen</button></div>`);
   }catch(err){ if(seq!==navSeq) return; navShow(`<b>Route zu ${esc(label)}</b>Routenplaner nicht erreichbar (Internet?). Google Maps nutzen.<div class="nr">${gl}<button type="button" id="navX">Schließen</button></div>`); }
 }
@@ -1380,7 +1445,7 @@ function setMapOnly(on){
   MAPONLY=on; document.body.classList.toggle("maponly",on); setPopPad(); $("mapBar").hidden=!on; store.set("lwf.maponly",on);
   [gLine,gPts,gRes].forEach(g=>{ if(on) map.removeLayer(g); else if(!map.hasLayer(g)) g.addTo(map); });
   if(on){ $("brandT1").textContent="Lagekarte"; TRK.info=false;
-    if(!TRK.on) trkToggle(true); if(!TRK.rp) rpToggle(true); if(!WS.on&&WS.list.length) wsToggle(true);
+    if(!TRK.on) trkToggle(true); if(!TRK.rp) rpToggle(true); if(!WS.on&&WS.list.length) wsToggle(true); if(!SPR.on) spToggle(true);
     if(map.getZoom()<TRK_MINZ) map.setZoom(14,{animate:false}); }
   else { $("brandT1").textContent=MODE_TXT[S.mode].t1; }
   trkLegend(); map.closePopup();
@@ -2677,7 +2742,9 @@ function showPV(r){
   $("pvRu").textContent=t0? fmt(t0.U)+" min":"–";
   $("pvRd").textContent=r.ring? `${fmt(r.lenH/1000,1)} / ${fmt(r.lenR/1000,1)}`:fmt(r.lenH/1000,1)+" km";
   $("pvRdL").textContent=r.ring?"Hin / Rück km":"Fahrstrecke";
-  $("pvMsgs").innerHTML=pvMessages(r).map(x=>`<div class="msg ${x[0]}">${x[1]}</div>`).join("");
+  const spm=[]; if(SPR.list.length){ const w=spWarn([...spOnPath(S.path||S.pts),...(r.ring&&S.retPath?spOnPath(S.retPath):[])].filter((x,i,a)=>a.indexOf(x)===i)); if(w) spm.push(["warn","⛔ "+w]); }
+  else if(!SPR.busy&&!SPR.err) spLoad().then(()=>{ if(S.result===r) showPV(r); }).catch(()=>{});
+  $("pvMsgs").innerHTML=spm.concat(pvMessages(r)).map(x=>`<div class="msg ${x[0]}">${x[1]}</div>`).join("");
   $("pvTbl").innerHTML=r.types.map(t=>`<tr><td><b>${t.c} × ${esc(t.name)}</b><br><span class="note">${t.unit?esc(t.unit)+" · ":""}ab Min. ${fmt(t.t)}</span></td><td>${fmt(t.vol)} l<br><span class="note">reicht ${fmt(t.tAb,1)} min</span></td><td>${fmt(t.sp)}</td><td>${fmt(t.U)} min</td><td>${Math.ceil(t.need-1e-9)}</td></tr>`).join("");
   $("pvForm").innerHTML=t0? pvFormulaHtml(r,t0) : "Keine Fahrzeuge eingeplant.";
   renderCheck("pvCheck","pvCheckRes",pvChecklist(r),"pv","Der Pendelverkehr kommt nur in Betracht, wenn alle Anforderungen erfüllt sind (LFS BW).");
@@ -2934,6 +3001,7 @@ renderPlans();
   const hide=()=>{ if(done) return; done=true; setTimeout(()=>sp.classList.add("gone"),Math.max(0,1100-(Date.now()-t0))); };
   const base=curMap().layer; (base.getLayers? base.getLayers() : [base]).forEach(l=>l.once("load",hide)); setTimeout(hide,2500); sp.onclick=hide; })();
 if(UTMC) utmToggle(true);
+if(SPR.on) spToggle(true);
 setPlanMode(store.get("lwf.mode","lw"));
 if(location.hash && decode(location.hash)){
   writeP(); setMode(S.road); map.fitBounds(S.pts.length>1?S.pts:[S.pts[0],S.pts[0]],{padding:[60,60],maxZoom:16}); calc();
