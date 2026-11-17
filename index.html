@@ -289,6 +289,28 @@ canvas#gantt,canvas#pvProf{width:100%;display:block}
 .fl-vg{background:var(--vg-blue);color:#fff}.fl-mod{background:var(--warn-bg);color:var(--warn-fg)}
 label.f textarea{text-transform:none;letter-spacing:0;font-size:16px;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font-family:inherit;resize:vertical}
 @media (prefers-reduced-motion:reduce){.sheet,.splash{transition:none}}
+/* ---- Handy-Bedienung ---- */
+.tabs button{min-height:44px}
+.chips button{min-height:44px;padding:8px 14px}
+.grip{padding:12px 0 8px}
+.stat .l{font-size:12px}
+.trkleg .th #trkX{min-width:44px;min-height:40px}
+.trkleg .th .tmin{font-size:12px;flex:1;justify-content:flex-start;white-space:nowrap}
+.trkleg .tmin{min-height:40px}
+.trkleg>button{min-height:40px}
+.bdrow .dup{min-height:40px}
+/* Suchfeld: beim Antippen über die ganze Breite (Logo blendet aus) */
+.search{min-width:48px}
+.top:focus-within .brand{display:none}
+.top:focus-within .search{flex:1}
+/* Quellenangabe einzeilig, Antippen zeigt sie ganz */
+.leaflet-top.leaflet-left .leaflet-control-attribution{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.leaflet-top.leaflet-left .leaflet-control-attribution.open{white-space:normal}
+@media (max-width:430px){
+  .brand .t1{font-size:14px}.brand .t2{display:none}
+  .mapbar{padding:8px}.mapbar>span{display:none}
+  .mapbar button{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -785,7 +807,8 @@ const TW_HINTS=["Trinkwasserschutz: Feuerwehr-Systemtrenner B-FW am Standrohr bz
 /* ---------- Karte ---------- */
 const map=L.map("map",{zoomControl:false,attributionControl:false}).setView([50.272,7.842],14);
 // Quellenangabe oben links, damit sie nicht vom Bedienblatt verdeckt wird
-map.attributionControl=L.control.attribution({position:"topleft",prefix:'<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>'}).addTo(map);
+map.attributionControl=L.control.attribution({position:"topleft",prefix:false}).addTo(map);
+map.attributionControl.getContainer().addEventListener("click",e=>{ if(e.target.tagName!=="A") e.currentTarget.classList.toggle("open"); });
 const OSM_DATA_ATTR='Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL) · <a href="https://openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fehler melden</a>';
 map.attributionControl.addAttribution(OSM_DATA_ATTR); // Wege, Rettungspunkte, Routing und Suche nutzen OSM-Daten
 const YEAR=new Date().getFullYear();
@@ -979,12 +1002,12 @@ function trkLegend(){
   const z=map.getZoom(), what=TRK.on&&TRK.rp?"Waldwege und Rettungspunkte":TRK.on?"Waldwege":"Rettungspunkte";
   const st=TRK.busy? `${what} werden geladen … (beim ersten Mal bis zu 1 Minute)` : TRK.err? `${what} konnten nicht geladen werden (Internet?). Karte verschieben zum erneuten Versuch.`
     : z<TRK_MINZ? `Zum Anzeigen näher heranzoomen (ab Zoom ${TRK_MINZ}).` : TRK.tooBig? "Ausschnitt zu groß, bitte näher heranzoomen." : "";
-  const mini=store.get("lwf.legmin",false)===true;
+  const mini=store.get("lwf.legmin",innerWidth<600)===true;
   el.innerHTML=`<div class="th"><button type="button" id="trkMin" class="tmin" aria-expanded="${!mini}"><b>${TRK.on?"Waldwege":TRK.rp?"Rettungspunkte":WS.on?"Wasserstellen":"Sperrungen"}</b> <span>${mini?"▸ Legende":"▾"}</span></button><button type="button" id="trkX" aria-label="Zusatz-Ebenen ausblenden">×</button></div>`
     +(mini? (st?`<div class="ts">${st}</div>`:"") : (TRK.on? [1,2,3,4,0].map(k=>`<div class="tr"><i style="border-top:4px ${TRK_CLS[k].dash?"dashed":"solid"} ${TRK_CLS[k].c}"></i>${TRK_CLS[k].t}</div>`).join("")
       +`<div class="tr"><span class="trkbar"></span>Schranke / Tor (antippen)</div>` : "")
     +(TRK.rp?`<div class="tr"><span class="rpmk"><i></i></span>Rettungspunkt Forst (antippen)</div>`:"")
-    +(SPR.on?`<div class="tr"><i style="border-top:5px solid #d10a10"></i>Vollsperrung · <span style="color:#e67e00;font-weight:700">━</span> Teilsperrung</div>`+(SPR.busy?`<div class="ts">Sperrungen werden geladen …</div>`:SPR.err?`<div class="ts">Sperrungen nicht ladbar (Internet?)</div>`:""):"")
+    +(SPR.on?`<div class="tr"><i style="border-top:5px solid #d10a10"></i>Vollsperrung</div><div class="tr"><i style="border-top:5px solid #e67e00"></i>Teilsperrung</div>`+(SPR.busy?`<div class="ts">Sperrungen werden geladen …</div>`:SPR.err?`<div class="ts">Sperrungen nicht ladbar (Internet?)</div>`:""):"")
     +(WS.on?`<div class="tr"><span class="wsmk" style="width:16px;height:16px;font-size:8px;line-height:12px">H</span>Hydrant · <span class="wsmk beh" style="width:16px;height:16px;font-size:8px;line-height:12px">B</span>Behälter</div>`:"")
     +(st?`<div class="ts">${st}</div>`:"")
     +(TRK.on&&!MAPONLY?`<button type="button" id="trkInfo" aria-pressed="${TRK.info}">${TRK.info?"Weg-Info an: Weg antippen":"Weg-Info: Weg antippen"}</button>`:""));
@@ -1188,7 +1211,7 @@ function wsUseAsWE(w){
 }
 function wsToggle(on){
   WS.on=on&&WS.list.length>0; store.set("lwf.ws",WS.on);
-  if(WS.on){ if(!map.hasLayer(gWs)) gWs.addTo(map); } else if(map.hasLayer(gWs)) map.removeLayer(gWs);
+  if(WS.on){ if(!map.hasLayer(gWs)) gWs.addTo(map); wsLabels(); } else if(map.hasLayer(gWs)) map.removeLayer(gWs);
   renderLayerMenu(); trkLegend();
 }
 async function wsImportFile(f){
@@ -1583,7 +1606,7 @@ $("locBtn").onclick=()=>{
 
 /* Suche (Nominatim) */
 $("searchForm").onsubmit=async e=>{
-  e.preventDefault(); const q=$("q").value.trim(); if(!q) return;
+  e.preventDefault(); const q=$("q").value.trim(); if(!q){ $("q").focus(); return; }
   const co=parseCoord(q);
   if(co){ $("results").hidden=true; $("q").blur(); map.setView([co.lat,co.lon],Math.max(map.getZoom(),16)); setTimeout(()=>showCoordAt(co.lat,co.lon,co.lbl),300); return; }
   // Rettungspunkt-Nummer wie „5612-123“ oder „RP 5612-123“
