@@ -56,6 +56,7 @@ button,input,select{font:inherit;color:inherit}
 .brand{pointer-events:auto;background:var(--vg-blue);color:var(--vg-ink);border-radius:10px;padding:6px 10px 6px 7px;box-shadow:var(--shadow);
   display:flex;align-items:center;gap:7px;white-space:nowrap;border-bottom:3px solid var(--vg-gold)}
 .brand svg{width:28px;height:28px;flex:none}
+.brand svg.chev{width:12px;height:12px;margin-left:-2px;opacity:.8}
 .brand .t1{font:700 16px/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
 .brand .t2{display:block;font:600 10px/1.2 var(--f-body);letter-spacing:.06em;color:var(--vg-cyan);margin-top:2px}
 .lion{fill:var(--vg-gold)} .wave{stroke:#07275C}
@@ -63,7 +64,7 @@ button,input,select{font:inherit;color:inherit}
 .search{pointer-events:auto;flex:1;min-width:0;display:flex;background:var(--surface);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
 .search input{flex:1;min-width:0;border:0;background:transparent;padding:10px 12px;outline:none;font-size:16px}
 .search button{border:0;background:transparent;padding:0 12px;cursor:pointer;color:var(--muted)}
-.results{position:fixed;z-index:600;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+.results{position:fixed;z-index:750;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
   top:calc(env(safe-area-inset-top,0px) + 62px);background:var(--surface);border-radius:10px;box-shadow:var(--shadow);max-height:40vh;overflow:auto}
 .results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer}
 
@@ -177,6 +178,7 @@ h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--v
 .msg{border-radius:10px;padding:10px 12px;font-size:14px}
 .msg.warn{background:var(--warn-bg);color:var(--warn-fg)}
 .msg.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.msg.info{background:var(--surface-2);color:var(--fg);border-left:4px solid var(--vg-cyan)}
 .chartbox{background:var(--surface-2);border-radius:10px;padding:6px}
 canvas#prof{width:100%;height:210px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);padding:2px 6px 4px}
@@ -319,6 +321,16 @@ label.f textarea{text-transform:none;letter-spacing:0;font-size:16px;color:var(-
 .actbar{position:sticky;bottom:-18px;z-index:2;margin:0 -16px -18px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.12);display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px}
 .actbar .btn{padding:8px 6px;font-size:14px}
 .actbar .btn.primary{font-size:17px}
+/* Tablet quer und PC: Bedienblatt als Seitenleiste links, Karte daneben */
+@media (min-width:900px){
+  .sheet,.sheet.big,.sheet.min{top:calc(env(safe-area-inset-top,0px) + 68px);bottom:12px;left:max(12px,env(safe-area-inset-left,0px));right:auto;width:420px;max-height:none;border-radius:16px;box-shadow:var(--shadow)}
+  .grip{display:none}
+  .tabs{padding-top:10px}
+  body:not(.maponly) .leaflet-top.leaflet-left{left:444px}
+  body:not(.maponly) .leaflet-top.leaflet-left .leaflet-control-attribution{max-width:calc(100vw - 520px)}
+  body:not(.maponly) .ctrcoord,body:not(.maponly) .navbox{left:444px}
+  .top{padding-right:72px}
+}
 @media (max-width:430px){
   .brand .t1{font-size:14px}.brand .t2{display:none}
   .mapbar{padding:8px}.mapbar>span{display:none}
@@ -391,9 +403,9 @@ label.f textarea{text-transform:none;letter-spacing:0;font-size:16px;color:var(-
 <div id="map" aria-label="Karte"></div>
 
 <header class="top">
-  <button class="brand" id="brandBtn" type="button" aria-label="Art der Planung wechseln"><svg viewBox="0 0 67 67" aria-hidden="true"><use href="#lion"/></svg><div><span class="t1" id="brandT1">Lange Wegstrecke</span><span class="t2">Löschwasser-Planung</span></div></button>
+  <button class="brand" id="brandBtn" type="button" aria-label="Art der Planung wechseln"><svg viewBox="0 0 67 67" aria-hidden="true"><use href="#lion"/></svg><div><span class="t1" id="brandT1">Lange Wegstrecke</span><span class="t2">Löschwasser-Planung</span></div><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <form class="search" id="searchForm" role="search">
-    <input id="q" type="search" placeholder="Ort, Rettungspunkt-Nr. oder UTM" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Ort, RP, UTM" autocomplete="off" enterkeyhint="search">
     <button type="submit" aria-label="Suchen">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     </button>
@@ -425,7 +437,7 @@ label.f textarea{text-transform:none;letter-spacing:0;font-size:16px;color:var(-
 
   <!-- STRECKE -->
   <div class="pane" id="tab-strecke">
-    <div class="seg" role="group" aria-label="Art der Planung">
+    <div class="seg" role="group" aria-label="Art der Planung" hidden><!-- Umschalten über das Logo oben links -->
       <button id="mLW" aria-pressed="true">Lange Wegstrecke</button>
       <button id="mPV" aria-pressed="false">Pendelverkehr</button>
     </div>
@@ -1616,16 +1628,20 @@ function parseCoord(q){
   return null;
 }
 // Popups so verschieben, dass Kopfzeile, Quellenangabe und Koordinaten-Anzeige sie nicht verdecken
+const WIDE=()=>matchMedia("(min-width:900px)").matches; // Bedienblatt ist dann Seitenleiste links (CSS)
+if(WIDE()) $("q").placeholder="Ort, Rettungspunkt-Nr. oder UTM-Koordinate"; // auf dem Handy reicht der Platz nur für die Kurzform
+// Kartenausschnitt so wählen, dass das Bedienblatt die Strecke nicht verdeckt
+function sheetPad(){ return WIDE()? {paddingTopLeft:[460,90],paddingBottomRight:[80,40]} : {padding:[40,40],paddingBottomRight:[0,Math.round(innerHeight*.45)]}; }
 function setPopPad(){ const o=L.Popup.prototype.options, top=(UTMC?175:130)+(document.body.classList.contains("nav")?120:0);
   const sh=$("sheet"), mo=typeof MAPONLY!=="undefined"&&MAPONLY, sTop=!mo&&sh? sh.getBoundingClientRect().top : innerHeight;
-  const bot=mo? 165 : Math.max(40,innerHeight-sTop+12);
-  o.autoPanPaddingTopLeft=L.point(12,top); o.autoPanPaddingBottomRight=L.point(60,bot);
+  const wide=!mo&&WIDE(), bot=mo? 165 : wide? 40 : Math.max(40,innerHeight-sTop+12);
+  o.autoPanPaddingTopLeft=L.point(wide?450:12,top); o.autoPanPaddingBottomRight=L.point(60,bot);
   o.maxHeight=Math.max(160,innerHeight-top-bot-30); }
 // In der Planung: Bedienblatt beim Öffnen eines Infofensters einklappen, damit es nicht verdeckt wird; beim Schließen zurück
 let popSheetMin=false;
 map.on("popupopen",e=>{
   const sh=$("sheet");
-  if(!MAPONLY && sh && !sh.classList.contains("min")){ sh.classList.add("min"); sh.classList.remove("big"); popSheetMin=true; }
+  if(!MAPONLY && !WIDE() && sh && !sh.classList.contains("min")){ sh.classList.add("min"); sh.classList.remove("big"); popSheetMin=true; }
   setTimeout(()=>{ setPopPad(); const o=L.Popup.prototype.options, pp=e.popup;
     pp.options.maxHeight=o.maxHeight; pp.options.autoPanPaddingTopLeft=o.autoPanPaddingTopLeft; pp.options.autoPanPaddingBottomRight=o.autoPanPaddingBottomRight;
     if(pp.isOpen()){ pp.update(); pp._adjustPan&&pp._adjustPan(); } },320);
@@ -1863,7 +1879,7 @@ function drawResOnMap(r){
   if(r.bsp==="end"){ const e=r.s[r.s.length-1], lp=r.pumps[r.pumps.length-1];
     L.marker([e.lat,e.lng],{icon:icon("fp","BSP",40),zIndexOffset:1001}).addTo(gRes)
       .bindPopup(`<b>Brandstellenpumpe</b> (Löschfahrzeug mit Tank) am Objekt<br>${lp.bl} B ab FP ${r.pumps.length} · Ankunft ${fmt(lp.endP,1)} bar`); }
-  map.fitBounds(L.latLngBounds(r.s.map(x=>[x.lat,x.lng])),{padding:[40,40],paddingBottomRight:[0,Math.round(innerHeight*.45)]});
+  map.fitBounds(L.latLngBounds(r.s.map(x=>[x.lat,x.lng])),sheetPad());
 }
 
 function showResult(r){
@@ -1883,7 +1899,7 @@ function showResult(r){
   if(r.maxP>16) msgs.push(["warn",`Durch Gefälle steigt der Leitungsdruck auf ${fmt(r.maxP,1)} bar. Über dem Betriebsdruck der B-Schläuche (16 bar): Druck reduzieren oder Druckbegrenzung einbauen.`]);
   if(p.q<500 && r.L>3000) msgs.push(["warn","Kleiner Förderstrom über mehr als 3 km: Pendelverkehr mit Tanklöschfahrzeugen als Alternative prüfen."]);
   if(nFP>1){ const bls=r.pumps.slice(0,-1).map(x=>x.bl), mn=Math.min(...bls), mx=Math.max(...bls);
-    msgs.push(["ok",`<b>Verstärkerpumpe ${mn===mx?"alle "+mn:"nach "+mn+"–"+mx} B-Längen setzen</b> (à ${fmt(p.hoseLen)} m). Die genaue Zahl je Pumpe steht in der Tabelle.`]); }
+    msgs.push(["info",`<b>Verstärkerpumpe ${mn===mx?"alle "+mn:"nach "+mn+"–"+mx} B-Längen setzen</b> (à ${fmt(p.hoseLen)} m). Die genaue Zahl je Pumpe steht in der Tabelle.`]); }
   const ep=r.pumps[nFP-1].endP, lastD=r.L-r.hose[r.pumps[nFP-1].i];
   if(ep!=null){
     if(r.bsp==="end") msgs.push(["ok",`<b>Brandstellenpumpe am Objekt</b> (Löschfahrzeug mit Tank): Dort kommen rechnerisch ${fmt(ep,1)} bar an${p.open?" (offen in den Tank)":` (Soll mind. ${fmt(p.pe,1)} bar)`}. Sie versorgt den Verteiler und puffert den Innenangriff. Q je Leitung ${fmt(r.qL)} l/min, Reibung ${fmt(r.r,2)} bar/100 m.`]);
@@ -2778,7 +2794,7 @@ function drawPVOnMap(r){
   L.marker(path[0],{icon:icon("we","WE",34),zIndexOffset:1000}).addTo(gRes)
     .bindPopup(`<b>Wasserentnahmestelle</b><br>Füllstrom ${fmt(r.params.fill)} l/min · ${r.params.fs} Füllstelle${r.params.fs>1?"n":""}`);
   const all=path.concat(r.ring&&S.retPath?S.retPath:[]);
-  map.fitBounds(L.latLngBounds(all),{padding:[50,50],paddingBottomRight:[0,Math.round(innerHeight*.45)]});
+  map.fitBounds(L.latLngBounds(all),sheetPad());
 }
 function addText(a,html){
   const b=t=>html?`<b>${esc(t)}</b>`:t, parts=[];
@@ -2791,7 +2807,7 @@ function pvMessages(r){
   if(!r.nVeh) return [["warn","Keine Fahrzeuge eingeplant. Unter „Daten“ Fahrzeuge aus dem Fuhrpark auswählen."]];
   if(sim.stable) m.push(["ok",`<b>Pendelverkehr stabil.</b> Mit ${r.nVeh} Fahrzeugen ist die Einsatzstelle ab Minute ${fmt(sim.t0)} über ${fmt(p.dur)} min durchgehend mit ${fmt(p.q)} l/min versorgt. Rechnerisch möglich sind etwa ${fmt(Math.floor(r.qmax/10)*10)} l/min.`]);
   else m.push(["warn",`<b>Nicht stabil.</b> In ${fmt(p.dur)} min fehlt an der Einsatzstelle ${sim.gaps.length}-mal Wasser, zusammen ${fmt(sim.short)} min. `+(r.add?`Nachalarmieren: ${addText(r.add,true)}${r.add.k===null?". Auch das reicht noch nicht: Förderstrom senken oder Puffer vergrößern":""}${p.buf?"":", oder einen Pufferbehälter einsetzen"}.`:"Förderstrom senken oder deutlich mehr Fahrzeuge einsetzen.")]);
-  if(sim.t0!=null && sim.t0>0) m.push(["ok",`Erstes Wasser an der Einsatzstelle nach ${fmt(sim.t0)} min (Eintreffen des ersten Fahrzeugs plus Ankuppeln).`]);
+  if(sim.t0!=null && sim.t0>0) m.push(["info",`Erstes Wasser an der Einsatzstelle nach ${fmt(sim.t0)} min (Eintreffen des ersten Fahrzeugs plus Ankuppeln).`]);
   if(r.ring){
     if(r.overlap>150) m.push(["warn",`Ringverkehr: Hin- und Rückweg nutzen etwa ${fmt(Math.round(r.overlap/50)*50)} m gemeinsam. Dort gibt es Gegenverkehr: Ausweichstellen oder Einweiser einplanen.`]);
     else m.push(["ok",`Ringverkehr: Hinweg ${fmt(r.lenH/1000,1)} km und Rückweg ${fmt(r.lenR/1000,1)} km sind getrennt. Kein Gegenverkehr außer an Entnahme- und Einsatzstelle.`]);
@@ -2805,7 +2821,7 @@ function pvMessages(r){
   if(p.we.t==="beh" && +p.we.vol>0 && +p.we.vol*1000<p.q*p.dur) m.push(["warn",`Der Löschwasserbehälter (${fmt(+p.we.vol)} m³) reicht bei ${fmt(p.q)} l/min nur etwa ${fmt(+p.we.vol*1000/p.q)} min, geplant sind ${fmt(p.dur)} min.`]);
   if(p.q>=500 && r.lenH<3000) m.push(["warn",`Bei ${fmt(p.q)} l/min und nur ${fmt(r.lenH/1000,1)} km ist eine Förderstrecke (lange Wegstrecke) meist leistungsfähiger.`]);
   if(r.slope>10) m.push(["warn",`Steigungen bis etwa ${fmt(r.slope)} % auf dem Hinweg: Beladene Fahrzeuge fahren dort deutlich langsamer. Geschwindigkeit ggf. senken.`]);
-  if(r.osrm) m.push(["ok",`Routenplaner (Pkw): Hinweg ${fmt(r.osrm.dist/1000,1)} km, etwa ${fmt(r.osrm.dur/60)} min${r.osrmR?`, Rückweg ${fmt(r.osrmR.dist/1000,1)} km`:""}. Gerechnet wird mit Ø ${fmt(p.v)} km/h, bei langsameren Fahrzeugen mit deren Höchstgeschwindigkeit.`]);
+  if(r.osrm) m.push(["info",`Routenplaner (Pkw): Hinweg ${fmt(r.osrm.dist/1000,1)} km, etwa ${fmt(r.osrm.dur/60)} min${r.osrmR?`, Rückweg ${fmt(r.osrmR.dist/1000,1)} km`:""}. Gerechnet wird mit Ø ${fmt(p.v)} km/h, bei langsameren Fahrzeugen mit deren Höchstgeschwindigkeit.`]);
   return m;
 }
 function pvChecklist(r){
@@ -3084,8 +3100,8 @@ renderPlans();
 
 /* ---------- Start ---------- */
 (function(){ const sp=$("splash"); const t0=Date.now(); let done=false;
-  const hide=()=>{ if(done) return; done=true; setTimeout(()=>sp.classList.add("gone"),Math.max(0,1100-(Date.now()-t0))); };
-  const base=curMap().layer; (base.getLayers? base.getLayers() : [base]).forEach(l=>l.once("load",hide)); setTimeout(hide,2500); sp.onclick=hide; })();
+  const hide=()=>{ if(done) return; done=true; setTimeout(()=>sp.classList.add("gone"),Math.max(0,400-(Date.now()-t0))); };
+  const base=curMap().layer; (base.getLayers? base.getLayers() : [base]).forEach(l=>l.once("load",hide)); setTimeout(hide,1200); sp.onclick=hide; })();
 if(UTMC) utmToggle(true);
 if(SPR.on) spToggle(true);
 setPlanMode(store.get("lwf.mode","lw"));
