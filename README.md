@@ -5,6 +5,15 @@ Handy-Web-App zur Planung der Löschwasserversorgung nach der HLFS-Lernunterlage
 ## Straßensperrungen (Mobilitätsatlas RLP)
 Ebenen-Menü → **Straßensperrungen**: Voll- und Teilsperrungen (halbseitig, eine Fahrtrichtung, LKW) aus dem Mobilitätsatlas Rheinland-Pfalz (mobilitaetsatlas.de, Daten der Verkehrsbehörden RLP), aktuell und geplant für die nächsten 14 Tage (blass/gestrichelt). Reine Halteverbote und Verkehrsraumeinschränkungen werden ausgeblendet. Die App warnt bei „Route in der App“ und im Pendelverkehr-Ergebnis, wenn eine aktive Sperrung auf der Strecke liegt. Abruf ca. 4 MB, höchstens alle 2 Stunden; der letzte Stand bleibt offline auf dem Gerät. In der Lagekarte automatisch an.
 
+## Karten offline speichern
+Ebenen-Menü → **Ausschnitt offline speichern**: speichert den sichtbaren Kartenausschnitt der aktuellen Kartenart vom aktuellen Zoom bis Zoom 16 auf dem Gerät. Danach zeigt die App diesen Bereich auch ohne Netz. Geht nur mit **Topo-Karte RLP**, **Luftbild RLP** und **TopPlusOpen**, weil nur diese unter einer offenen Lizenz (dl-de/by-2-0) stehen. OpenStreetMap, OpenTopoMap und Esri untersagen das Herunterladen ganzer Gebiete.
+- Höchstens 6.000 Kacheln pro Durchgang. Auf dem Handy reicht das ungefähr ab Zoom 12 (etwa 10 × 15 km). Größere Gebiete in mehreren Teilen speichern.
+- Vorher zeigt die App die Zahl der Kacheln und die ungefähre Größe (Topo ca. 30 KB, Luftbild ca. 80 KB je Kachel). Am besten im WLAN. Antippen der Fortschrittsanzeige bricht ab.
+- Bereits gespeicherte Kacheln werden übersprungen. Ein abgebrochener Download lässt sich also einfach neu starten.
+- Ohne Netz wechselt die App automatisch auf eine Kartenart, von der etwas gespeichert ist.
+- **Offline-Karten löschen** gibt den Speicher frei. Gespeicherte Karten werden nicht automatisch aktualisiert: für neue Kartenstände löschen und neu speichern.
+- Höhendaten, Ortssuche und „Wegen folgen“ brauchen weiterhin Netz.
+
 ## Koordinaten (UTM / UTMREF)
 - **Lange auf die Karte drücken** (am PC Rechtsklick): zeigt die Koordinaten der Stelle als UTMREF (z. B. 32U MA 13737 69485), UTM (32U 413737 5569485) und WGS84, jeweils mit Kopierknopf, dazu Route und Google-Maps-Navigation.
 - Ebenen-Menü → **Koordinaten Kartenmitte (UTMREF)**: Fadenkreuz in der Kartenmitte, die UTMREF-Koordinate läuft beim Verschieben mit.
@@ -92,7 +101,7 @@ Bei einem kostenlosen Konto muss das Repository öffentlich sein, der Quelltext 
 - **Android:** Adresse in Chrome öffnen → Menü ⋮ → „App installieren“.
 - **iPhone/iPad:** Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Danach nur noch über das neue Symbol starten (Safari und Home-Bildschirm-App haben getrennte Speicher für Pläne und Fuhrpark).
 - **PC:** Adresse in Edge oder Chrome öffnen → Symbol „App installieren“ in der Adressleiste.
-Nach dem ersten Öffnen startet die App auch ohne Netz. Karte, Höhendaten, „Wegen folgen“ und Ortssuche brauchen weiterhin Internet.
+Nach dem ersten Öffnen startet die App auch ohne Netz. Die Karte braucht Internet, außer für offline gespeicherte Bereiche (siehe oben). Höhendaten, „Wegen folgen“ und Ortssuche brauchen immer Internet.
 
 ## Betrieb auf der Synology (Docker)
 1. Ordner z. B. nach `/volume1/docker/wasserfoerderung` kopieren
@@ -106,5 +115,5 @@ In DSM unter Systemsteuerung → Anmeldeportal → Erweitert → Reverse Proxy e
 Alternativ läuft die App auf jedem beliebigen Webspace (nur statische Dateien).
 
 ## Hinweise
-- Karten, Höhen und Suche brauchen Internet. Die Oberfläche selbst bleibt offline nutzbar.
+- Höhen und Suche brauchen Internet, Karten nur ohne Offline-Download. Die Oberfläche selbst bleibt offline nutzbar.
 - Höhenraster ca. 30–90 m: kleine Böschungen werden nicht erfasst. Vor Ort Eingangsdruck an jeder Pumpe kontrollieren.
