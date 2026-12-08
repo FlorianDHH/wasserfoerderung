@@ -1,10 +1,10 @@
 // Hält die App-Oberfläche offline verfügbar. Höhendaten und Suche brauchen weiterhin Netz, Karten nur ohne Offline-Download.
 // Gespeicherte Waldwege (Cache "lwf-trk-…") bleiben bei Updates erhalten.
 // Bei jeder neuen Version die Nummer in CACHE erhöhen, damit alle Geräte das Update laden.
-const CACHE = "lwf-v35";
+const CACHE = "lwf-v36";
 // Offline gespeicherte Kartenkacheln (index.html: offSave). Bleiben bei Updates erhalten.
 const TILES = "lwf-tiles";
-const TILE_HOSTS = ["geo4.service24.rlp.de", "sgx.geodatenzentrum.de"];
+const TILE_HOSTS = ["geo4.service24.rlp.de", "sgx.geodatenzentrum.de", "s3.amazonaws.com"]; // Karten (RLP, BKG) und Geländedaten (Terrain Tiles)
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];

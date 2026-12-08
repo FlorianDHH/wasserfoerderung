@@ -12,7 +12,17 @@ Ebenen-Menü → **Ausschnitt offline speichern**: speichert den sichtbaren Kart
 - Bereits gespeicherte Kacheln werden übersprungen. Ein abgebrochener Download lässt sich also einfach neu starten.
 - Ohne Netz wechselt die App automatisch auf eine Kartenart, von der etwas gespeichert ist.
 - **Offline-Karten löschen** gibt den Speicher frei. Gespeicherte Karten werden nicht automatisch aktualisiert: für neue Kartenstände löschen und neu speichern.
-- Höhendaten, Ortssuche und „Wegen folgen“ brauchen weiterhin Netz.
+- Zusammen mit der Karte werden die Geländedaten (Terrain Tiles, AWS Open Data) für den Bereich gespeichert. Ohne Netz rechnet die App die Höhenprofile damit.
+- Ortssuche und „Wegen folgen“ brauchen weiterhin Netz.
+
+## Bedienung
+- **Art der Planung** (Lange Wegstrecke, Pendelverkehr, Wasserbedarf, Nur Karte) über das Logo oben links wechseln.
+- **Punkte setzen auf dem Handy:** Beim Antippen der Karte schrumpft das Bedienblatt auf Hinweis und Knöpfe. Antippen des Griffs oder eines Reiters zeigt wieder alles.
+- **Tablet quer und PC** (ab 900 px Breite): Das Bedienblatt steht als Seitenleiste links neben der Karte.
+- **Daten:** Selten geänderte Werte stehen unter „Erweitert“ (Lange Wegstrecke) bzw. „Füllen und Abgabe“ (Pendelverkehr). Die aktuellen Werte stehen im Titel. Lange Erläuterungen sind hinter „Mehr dazu“ eingeklappt.
+- **Ergebnis:** Material, Checkliste, Formel und Hinweise sind aufklappbar. Unten stehen immer PDF, Navi, Link und Speichern.
+- **Darstellung** im Ebenen-Menü: automatisch, hell (draußen bei Sonne besser lesbar) oder dunkel.
+- **Neue Version:** War die App länger offen und es gibt ein Update, erscheint oben „Neue Version der App geladen“ mit dem Knopf „Neu laden“.
 
 ## Koordinaten (UTM / UTMREF)
 - **Lange auf die Karte drücken** (am PC Rechtsklick): zeigt die Koordinaten der Stelle als UTMREF (z. B. 32U MA 13737 69485), UTM (32U 413737 5569485) und WGS84, jeweils mit Kopierknopf, dazu Route und Google-Maps-Navigation.
@@ -101,7 +111,7 @@ Bei einem kostenlosen Konto muss das Repository öffentlich sein, der Quelltext 
 - **Android:** Adresse in Chrome öffnen → Menü ⋮ → „App installieren“.
 - **iPhone/iPad:** Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Danach nur noch über das neue Symbol starten (Safari und Home-Bildschirm-App haben getrennte Speicher für Pläne und Fuhrpark).
 - **PC:** Adresse in Edge oder Chrome öffnen → Symbol „App installieren“ in der Adressleiste.
-Nach dem ersten Öffnen startet die App auch ohne Netz. Die Karte braucht Internet, außer für offline gespeicherte Bereiche (siehe oben). Höhendaten, „Wegen folgen“ und Ortssuche brauchen immer Internet.
+Nach dem ersten Öffnen startet die App auch ohne Netz. Die Karte braucht Internet, außer für offline gespeicherte Bereiche (siehe oben). Höhendaten ebenso, sonst über Open-Meteo. „Wegen folgen“ und Ortssuche brauchen immer Internet.
 
 ## Betrieb auf der Synology (Docker)
 1. Ordner z. B. nach `/volume1/docker/wasserfoerderung` kopieren
@@ -115,5 +125,6 @@ In DSM unter Systemsteuerung → Anmeldeportal → Erweitert → Reverse Proxy e
 Alternativ läuft die App auf jedem beliebigen Webspace (nur statische Dateien).
 
 ## Hinweise
-- Höhen und Suche brauchen Internet, Karten nur ohne Offline-Download. Die Oberfläche selbst bleibt offline nutzbar.
+- Suche und „Wegen folgen“ brauchen Internet, Karten und Höhen nur ohne Offline-Download. Die Oberfläche selbst bleibt offline nutzbar.
+- **Tests der Rechnung:** `node --test tests/` (Node.js 20 oder neuer). Prüft Reibungsverluste, Pumpenabstände, Doppelleitung, Brandstellenpumpe und das LFS-BW-Beispiel Pendelverkehr (33 min / 2,5 min → 14 Fahrzeuge) direkt mit den Funktionen aus `index.html`. Vor jedem Hochladen laufen lassen.
 - Höhenraster ca. 30–90 m: kleine Böschungen werden nicht erfasst. Vor Ort Eingangsdruck an jeder Pumpe kontrollieren.
